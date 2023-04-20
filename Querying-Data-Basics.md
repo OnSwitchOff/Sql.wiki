@@ -1,0 +1,10 @@
+# Querying Data Basics
+
+- SELECT, DISTINCT
+- WHERE, conditions (AND, OR, BETWEEN, IN, LIKE, NOT)
+- ORDER BY
+- JOIN
+- GROUP BY, HAVING
+- UNION
+- TOP, OFFSET FETCH
+
