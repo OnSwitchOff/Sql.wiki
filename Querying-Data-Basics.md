@@ -8,7 +8,7 @@
 - UNION
 - TOP, OFFSET FETCH
 
-### SELECT
+## SELECT
 To query data from a table, you use the **SELECT** statement.
 
 When processing the SELECT statement, SQL Server processes the FROM clause first and then the SELECT clause even though the SELECT clause appears first in the query.
@@ -76,7 +76,7 @@ FROM
 Both DISTINCT and GROUP BY clause reduces the number of returned rows in the result set by removing the duplicates.
 
 However, you should use the GROUP BY clause when you want to apply an aggregate function on one or more columns.
-### WHERE
+## WHERE
 To get the rows from the table that satisfy one or more conditions, you use the **WHERE** clause as follows:
 ```SQL
 SELECT
@@ -499,7 +499,7 @@ ORDER BY
     store_id;
 ```
 
-### GROUP BY
+## GROUP BY
 
 The **GROUP BY** clause allows you to arrange the rows of a query in groups. The groups are determined by the columns that you specify in the GROUP BY clause.
 
@@ -544,7 +544,7 @@ ORDER BY
 
 If you want to reference a column or expression that is not listed in the GROUP BY clause, you must use that column as the input of an aggregate function. Otherwise, you will get an error because there is no guarantee that the column or expression will return a single value per group.
 
-### HAVING
+## HAVING
 The HAVING clause is often used with the GROUP BY clause to filter groups based on a specified list of conditions.
 
 Because SQL Server processes the HAVING clause after the GROUP BY clause, you cannot refer to the aggregate specified in the select list by using the column alias.
@@ -625,3 +625,168 @@ GROUP BY
 HAVING
     AVG (list_price) BETWEEN 500 AND 1000;
 ```
+
+## UNION
+SQL Server UNION is one of the set operations that allow you to combine results of two SELECT statements into a single result set which includes all the rows that belong to the SELECT statements in the union.
+
+The following are requirements for the queries in the syntax above:
+- The number and the order of the columns must be the same in both queries.
+- The data types of the corresponding columns must be the same or compatible.
+
+By default, the UNION operator removes all duplicate rows from the result sets. However, if you want to retain the duplicate rows, you need to specify the ALL keyword is explicitly.
+
+**Examples:**
+
+The following example combines names of staff and customers into a single list
+```SQL
+SELECT
+    first_name,
+    last_name
+FROM
+    sales.staffs
+UNION
+SELECT
+    first_name,
+    last_name
+FROM
+    sales.customers;
+```
+The following example sorts the first names and last names of customers and staff
+```SQL
+SELECT
+    first_name,
+    last_name
+FROM
+    sales.staffs
+UNION ALL
+SELECT
+    first_name,
+    last_name
+FROM
+    sales.customers
+ORDER BY
+    first_name,
+    last_name;
+```
+
+## TOP
+The **SELECT TOP** clause allows you to limit the number of rows or percentage of rows returned in a query result set.
+
+Because the order of rows stored in a table is unspecified, the SELECT TOP statement is always used in conjunction with the ORDER BY clause. Therefore, the result set is limited to the first N number of ordered rows.
+
+The following shows the syntax of the TOP clause with the SELECT statement:
+```SQL
+SELECT TOP (expression) [PERCENT]
+    [WITH TIES]
+FROM 
+    table_name
+ORDER BY 
+    column_name;
+```
+In this syntax, the SELECT statement can have other clauses such as WHERE, JOIN, HAVING, and GROUP BY.
+
+**expression**
+
+Following the TOP keyword is an expression that specifies the number of rows to be returned. The expression is evaluated to a float value if PERCENT is used, otherwise, it is converted to a BIGINT value.
+
+**PERCENT**
+
+The PERCENT keyword indicates that the query returns the first N percentage of rows, where N is the result of the expression.
+
+**WITH TIES**
+
+The WITH TIES allows you to return more rows with values that match the last row in the limited result set. Note that WITH TIES may cause more rows to be returned than you specify in the expression.
+
+For example, if you want to return the most expensive products, you can use the TOP 1. However, if two or more products have the same prices as the most expensive product, then you miss the other most expensive products in the result set.
+
+To avoid this, you can use TOP 1 WITH TIES. It will include not only the first expensive product but also the second one, and so on.
+
+**Examples:**
+
+1. Using TOP with a constant value
+
+The following example uses a constant value to return the top 10 most expensive products.
+
+```SQL
+SELECT TOP 10
+    product_name, 
+    list_price
+FROM
+    production.products
+ORDER BY 
+    list_price DESC;
+```
+
+2. Using TOP to return a percentage of rows
+
+The following example uses PERCENT to specify the number of products returned in the result set. The production.products table has 321 rows, therefore, one percent of 321 is a fraction value (3.21), SQL Server rounds it up to the next whole number which is four ( 4) in this case.
+
+```SQL
+SELECT TOP 1 PERCENT
+    product_name, 
+    list_price
+FROM
+    production.products
+ORDER BY 
+    list_price DESC;
+```
+
+3. Using TOP WITH TIES to include rows that match the values in the last row
+
+TThe following statement returns the top three most expensive products.
+
+```SQL
+SELECT TOP 3 WITH TIES
+    product_name, 
+    list_price
+FROM
+    production.products
+ORDER BY 
+    list_price DESC;
+```
+
+## OFFSET FETCH
+
+The **OFFSET** and **FETCH** clauses are the options of the ORDER BY clause. They allow you to limit the number of rows to be returned by a query.
+
+The following illustrates the syntax of the OFFSET and FETCH clauses:
+```SQL
+ORDER BY column_list [ASC |DESC]
+OFFSET offset_row_count {ROW | ROWS}
+FETCH {FIRST | NEXT} fetch_row_count {ROW | ROWS} ONLY
+```
+In this syntax:
+- The OFFSET clause specifies the number of rows to skip before starting to return rows from the query. The offset_row_count can be a constant, variable, or parameter that is greater or equal to zero.
+- The FETCH clause specifies the number of rows to return after the OFFSET clause has been processed. The offset_row_count can a constant, variable or scalar that is greater or equal to one.
+- The OFFSET clause is mandatory while the FETCH clause is optional. Also, the FIRST and NEXT are synonyms respectively so you can use them interchangeably. Similarly, you can use the FIRST and NEXT interchangeably.
+
+**Examples:**
+
+To skip the first 10 products and select the next 10 products, you use both OFFSET and FETCH clauses as follows:
+```SQL
+SELECT
+    product_name,
+    list_price
+FROM
+    production.products
+ORDER BY
+    list_price,
+    product_name 
+OFFSET 10 ROWS 
+FETCH NEXT 10 ROWS ONLY;
+```
+
+To get the top 10 most expensive products you use both OFFSET and FETCH clauses:
+```SQL
+SELECT
+    product_name,
+    list_price
+FROM
+    production.products
+ORDER BY
+    list_price DESC,
+    product_name 
+OFFSET 0 ROWS 
+FETCH FIRST 10 ROWS ONLY;
+```
+In this example, the ORDER BY clause sorts the products by their list prices in descending order. Then, the OFFSET clause skips zero row and the FETCH clause fetches the first 10 products from the list.
