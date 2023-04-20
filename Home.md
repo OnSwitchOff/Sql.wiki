@@ -1,6 +1,6 @@
 # Data types (Transact-SQL)
 
-### Data types in SQL Server are organized into the following categories:
+**Data types in SQL Server are organized into the following categories:**
 - Exact numerics
 - Approximate numerics
 - Date and time
