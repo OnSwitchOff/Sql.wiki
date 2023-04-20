@@ -353,3 +353,275 @@ Using the ordinal positions of columns in the ORDER BY clause is considered a ba
 - Second, when you modify the select list, you may forget to make the corresponding changes in the ORDER BY clause.
 
 Therefore, it is a good practice to always specify the column names explicitly in the ORDER BY clause.
+
+## JOINS
+
+In a relational database, data is distributed in multiple logical tables. To get a complete meaningful set of data, you need to query data from these tables using joins. SQL Server supports many kinds of joins, including **inner join**, **left join**, **right join**, **full outer join**, and **cross join**. Each join type specifies how SQL Server uses data from one table to select rows in another table.
+
+### Inner join
+**Inner join** produces a data set that includes rows from the left table, matching rows from the right table.
+**Example:**
+```SQL
+SELECT  
+    c.id candidate_id,
+    c.fullname candidate_name,
+    e.id employee_id,
+    e.fullname employee_name
+FROM 
+    hr.candidates c
+    INNER JOIN hr.employees e 
+        ON e.fullname = c.fullname;
+```
+
+### Left Join
+**Left Join** selects data starting from the left table and matching rows in the right table. The left join returns all rows from the left table and the matching rows from the right table. If a row in the left table does not have a matching row in the right table, the columns of the right table will have nulls.
+
+The left join is also known as the left outer join. The outer keyword is optional.
+**Example:**
+```SQL
+SELECT  
+    c.id candidate_id,
+    c.fullname candidate_name,
+    e.id employee_id,
+    e.fullname employee_name
+FROM 
+    hr.candidates c
+    INNER JOIN hr.employees e 
+        ON e.fullname = c.fullname;
+```
+
+### Right Join
+The **Right join** or **Right outer join** selects data starting from the right table. It is a reversed version of the left join.
+
+The right join returns a result set that contains all rows from the right table and the matching rows in the left table. If a row in the right table does not have a matching row in the left table, all columns in the left table will contain nulls.
+
+**Example:**
+```SQL
+SELECT  
+    c.id candidate_id,
+    c.fullname candidate_name,
+    e.id employee_id,
+    e.fullname employee_name
+FROM 
+    hr.candidates c
+    RIGHT JOIN hr.employees e 
+        ON e.fullname = c.fullname;
+```
+
+### Full Join
+The **Full outer join** or **Full** join returns a result set that contains all rows from both left and right tables, with the matching rows from both sides where available. In case there is no match, the missing side will have NULL values.
+
+**Example:**
+```SQL
+SELECT  
+    c.id candidate_id,
+    c.fullname candidate_name,
+    e.id employee_id,
+    e.fullname employee_name
+FROM 
+    hr.candidates c
+    FULL JOIN hr.employees e 
+        ON e.fullname = c.fullname;
+```
+
+### Self Join
+A **Self join** allows you to join a table to itself. It helps query hierarchical data or compare rows within the same table.
+
+A self join uses the inner join or left join clause. Because the query that uses the self join references the same table, the table alias is used to assign different names to the same table within the query.
+
+Note that referencing the same table more than one in a query without using table aliases will result in an error.
+
+**Example:**
+```SQL
+SELECT
+    e.first_name + ' ' + e.last_name employee,
+    m.first_name + ' ' + m.last_name manager
+FROM
+    sales.staffs e
+INNER JOIN sales.staffs m ON m.staff_id = e.manager_id
+ORDER BY
+    manager;
+```
+In this example, we referenced to the  staffs table twice: one as e for the employees and the other as m for the managers. The join predicate matches employee and manager relationship using the values in the e.manager_id and m.staff_id columns.
+
+### Cross Join
+The **CROSS JOIN** joined every row from the first table (T1) with every row from the second table (T2). In other words, the cross join returns a Cartesian product of rows from both tables.
+
+Unlike the INNER JOIN or LEFT JOIN, the cross join does not establish a relationship between the joined tables.
+
+The CROSS JOIN gets a row from the first table (T1) and then creates a new row for every row in the second table (T2). It then does the same for the next row for in the first table (T1) and so on.
+
+**Examples:**
+
+The following statement returns the combinations of all products and stores. The result set can be used for stocktaking procedure during the month-end and year-end closings.
+```SQL
+SELECT
+    product_id,
+    product_name,
+    store_id,
+    0 AS quantity
+FROM
+    production.products
+CROSS JOIN sales.stores
+ORDER BY
+    product_name,
+    store_id;
+```
+
+The following statement finds the products that have no sales across the stores.
+```SQL
+SELECT
+    s.store_id,
+    p.product_id,
+    ISNULL(sales, 0) sales
+FROM
+    sales.stores s
+CROSS JOIN production.products p
+LEFT JOIN (
+    SELECT
+        s.store_id,
+        p.product_id,
+        SUM (quantity * i.list_price) sales
+    FROM
+        sales.orders o
+    INNER JOIN sales.order_items i ON i.order_id = o.order_id
+    INNER JOIN sales.stores s ON s.store_id = o.store_id
+    INNER JOIN production.products p ON p.product_id = i.product_id
+    GROUP BY
+        s.store_id,
+        p.product_id
+) c ON c.store_id = s.store_id
+AND c.product_id = p.product_id
+WHERE
+    sales IS NULL
+ORDER BY
+    product_id,
+    store_id;
+```
+
+### GROUP BY
+
+The **GROUP BY** clause allows you to arrange the rows of a query in groups. The groups are determined by the columns that you specify in the GROUP BY clause.
+
+**Example:**
+```SQL
+SELECT
+    customer_id,
+    YEAR (order_date) order_year
+FROM
+    sales.orders
+WHERE
+    customer_id IN (1, 2)
+GROUP BY
+    customer_id,
+    YEAR (order_date)
+ORDER BY
+    customer_id;
+```
+The GROUP BY clause arranged the first three rows into two groups and the next three rows into the other two groups with the unique combinations of the customer id and order year.
+
+In practice, the GROUP BY clause is often used with aggregate functions for generating summary reports.
+
+The GROUP BY clause arranges rows into groups and an aggregate function returns the summary (count, min, max, average, sum, etc.,) for each group.
+
+**Example:**
+The following query returns the number of orders placed by the customer by year
+```SQL
+SELECT
+    customer_id,
+    YEAR (order_date) order_year,
+    COUNT (order_id) order_placed
+FROM
+    sales.orders
+WHERE
+    customer_id IN (1, 2)
+GROUP BY
+    customer_id,
+    YEAR (order_date)
+ORDER BY
+    customer_id; 
+```
+
+If you want to reference a column or expression that is not listed in the GROUP BY clause, you must use that column as the input of an aggregate function. Otherwise, you will get an error because there is no guarantee that the column or expression will return a single value per group.
+
+### HAVING
+The HAVING clause is often used with the GROUP BY clause to filter groups based on a specified list of conditions.
+
+Because SQL Server processes the HAVING clause after the GROUP BY clause, you cannot refer to the aggregate specified in the select list by using the column alias.
+
+**Examples:**
+1. HAVING with the COUNT function example
+
+The following statement uses the HAVING clause to find the customers who placed at least two orders per year.
+```SQL
+SELECT
+    customer_id,
+    YEAR (order_date),
+    COUNT (order_id) order_count
+FROM
+    sales.orders
+GROUP BY
+    customer_id,
+    YEAR (order_date)
+HAVING
+    COUNT (order_id) >= 2
+ORDER BY
+    customer_id;
+```
+In this example:
+- First, the GROUP BY clause groups the sales order by customer and order year. The COUNT function returns the number of orders each customer placed in each year.
+- Second, the HAVING clause filtered out all the customers whose number of orders is less than two.
+
+2. HAVING clause with the SUM() function example
+
+The following statement finds the sales orders whose net values are greater than 20,000.
+```SQL
+SELECT
+    order_id,
+    SUM (
+        quantity * list_price * (1 - discount)
+    ) net_value
+FROM
+    sales.order_items
+GROUP BY
+    order_id
+HAVING
+    SUM (
+        quantity * list_price * (1 - discount)
+    ) > 20000
+ORDER BY
+    net_value;
+```
+In this example:
+- First, the SUM() function returns the net values of sales orders.
+- Second, the HAVING clause filters the sales orders whose net values are less than or equal to 20,000.
+
+3. HAVING clause with MAX and MIN functions example
+
+The following statement first finds the maximum and minimum list prices in each product category. Then, it filters out the category which has the maximum list price greater than 4,000 or the minimum list price less than 500.
+```SQL
+SELECT
+    category_id,
+    MAX (list_price) max_list_price,
+    MIN (list_price) min_list_price
+FROM
+    production.products
+GROUP BY
+    category_id
+HAVING
+    MAX (list_price) > 4000 OR MIN (list_price) < 500;
+```
+4. HAVING clause with AVG() function example
+
+The following statement finds product categories whose average list prices are between 500 and 1,000.
+```SQL
+SELECT
+    category_id,
+    AVG (list_price) avg_list_price
+FROM
+    production.products
+GROUP BY
+    category_id
+HAVING
+    AVG (list_price) BETWEEN 500 AND 1000;
+```
