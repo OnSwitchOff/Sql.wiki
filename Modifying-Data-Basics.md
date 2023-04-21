@@ -253,3 +253,109 @@ ORDER BY
     first_name,
     last_name;
 ```
+
+## UPDATE
+
+To modify existing data in a table, you use the following **UPDATE** statement:
+```SQL
+UPDATE table_name
+SET c1 = v1, c2 = v2, ... cn = vn
+[WHERE condition]
+```
+In this syntax:
+- First, specify the name of the table from which the data is to be updated.
+- Second, specify a list of column c1, c2, …, cn and values v1, v2, … vn to be updated.
+- Third, specify the conditions in the WHERE clause for selecting the rows that are updated. The WHERE clause is optional. If you skip the WHERE clause, all rows in the table are updated.
+
+**Examples:**
+
+1. Update a single column in all rows example
+
+The following statement updates a single column for all rows in the taxes table:
+```SQL
+UPDATE sales.taxes
+SET updated_at = GETDATE();
+```
+In this example, the statement changed the values in the updated_at column to the system date time returned by the GETDATE() function.
+
+2. Update multiple columns example
+
+The following statement increases the max local tax rate by 2% and the average local tax rate by 1% for the states that have the max local tax rate 1%.
+```SQL
+UPDATE sales.taxes
+SET max_local_tax_rate += 0.02,
+    avg_local_tax_rate += 0.01
+WHERE
+    max_local_tax_rate = 0.01;
+```
+
+## UPDATE JOIN
+
+To query data from related tables, you often use the join clauses, either inner join or left join. In SQL Server, you can use these join clauses in the UPDATE statement to perform a cross-table update.
+
+The following illustrates the syntax of the **UPDATE JOIN** clause:
+```SQL
+UPDATE 
+    t1
+SET 
+    t1.c1 = t2.c2,
+    t1.c2 = expression,
+    ...   
+FROM 
+    t1
+    [INNER | LEFT] JOIN t2 ON join_predicate
+WHERE 
+    where_predicate;
+```
+
+In this syntax:
+
+- First, specify the name of the table (t1) that you want to update in the UPDATE clause.
+- Next, specify the new value for each column of the updated table.
+- Then, again specify the table from which you want to update in the FROM clause.
+- After that, use either INNER JOIN or LEFT JOIN to join to another table (t2) using a join predicate specified after the ON keyword.
+- Finally, add an optional WHERE clause to specify rows to be updated.
+
+**Examples:**
+
+1. SQL Server UPDATE INNER JOIN example
+
+The following statement uses the UPDATE INNER JOIN to calculate the sales commission for all sales staffs:
+```SQL
+UPDATE
+    sales.commissions
+SET
+    sales.commissions.commission = 
+        c.base_amount * t.percentage
+FROM 
+    sales.commissions c
+    INNER JOIN sales.targets t
+        ON c.target_id = t.target_id;
+```
+
+2. SQL Server UPDATE LEFT JOIN example
+
+Suppose we have two more new sales staffs that have just joined and they don’t have any target yet:
+```SQL
+INSERT INTO 
+    sales.commissions(staff_id, base_amount, target_id)
+VALUES
+    (6,100000,NULL),
+    (7,120000,NULL);
+```
+We assume that the commission for the new sales staffs is 0.1 or 10%, we can update the commission of all sales staffs using the UPDATE LEFT JOIN as follows:
+```SQL
+UPDATE 
+    sales.commissions
+SET  
+    sales.commissions.commission = 
+        c.base_amount  * COALESCE(t.percentage,0.1)
+FROM  
+    sales.commissions c
+    LEFT JOIN sales.targets t 
+        ON c.target_id = t.target_id;
+```
+In this example, we used COALESCE() to return 0.1 if the percentage is NULL.
+
+Note that if you use the UPDATE INNER JOIN clause, just the five rows of the table whose targets are not NULL will be updated.
+
