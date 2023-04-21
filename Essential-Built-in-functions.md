@@ -141,3 +141,42 @@ This example uses the CONVERT() function to convert the current date and time to
 SELECT CONVERT(VARCHAR, GETDATE(),13) result; -- result 14 Mar 2019 08:59:01:380
 ```
 
+# Dates
+
+## GETDATE()
+
+The **GETDATE()** function returns the current system timestamp as a DATETIME value without the database time zone offset.
+
+The DATETIME value is derived from the Operating System (OS) of the server on which the instance of SQL Server is running.
+
+**Examples:**
+ 
+1. Using SQL Server GETDATE() function to get the current system date and time example
+
+This example uses the GETDATE() function to return the current date and time of the OS on which the SQL Server is running:
+```SQL
+SELECT GETDATE() current_date_time; -- current_date_time 2019-04-28 15:13:26.270
+```
+
+2. Using SQL Server GETDATE() function to get the current system date example
+
+To get the current date, you can use the CONVERT() function to convert the DATETIME value to a DATE as follows:
+```SQL
+SELECT CONVERT(DATE, GETDATE()) [Current Date]; -- Current Date 2019-04-28
+```
+Similarly, you can use the TRY_CONVERT() and CAST() functions to convert the result of the GETDATE() function to a date:
+```SQL
+SELECT 
+    TRY_CONVERT(DATE, GETDATE()),
+    CAST(GETDATE() AS DATE);
+```
+
+3. Using SQL Server GETDATE() function to get the current system time example
+
+To get the current time only, you can use the CONVERT(), TRY_CONVERT(), or CAST() function to convert the result of the GETDATE() function to a time:
+```SQL
+SELECT 
+    CONVERT(TIME,GETDATE()),
+    TRY_CONVERT(TIME, GETDATE()),
+    CAST(GETDATE() AS TIME);
+```
