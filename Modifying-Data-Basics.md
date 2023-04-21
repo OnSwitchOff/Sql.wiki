@@ -357,5 +357,57 @@ FROM
 ```
 In this example, we used COALESCE() to return 0.1 if the percentage is NULL.
 
-Note that if you use the UPDATE INNER JOIN clause, just the five rows of the table whose targets are not NULL will be updated.
+Note that if you use the UPDATE INNER JOIN clause, just the rows of the table whose targets are not NULL will be updated.
 
+## DELETE
+
+To remove one or more rows from a table completely, you use the **DELETE** statement.
+
+The following illustrates its syntax:
+```SQL
+DELETE [ TOP ( expression ) [ PERCENT ] ]  
+FROM table_name
+[WHERE search_condition];
+```
+- First, you specify the name of the table from which the rows are to be deleted in the FROM clause.
+- Second, to specify the number or percent of random rows that will be deleted, you use the TOP clause.
+- Third, practically speaking, you will rarely remove all rows from a table but only one or several rows. In this case, you need to specify the search_condition in the WHERE clause to limit the number of rows that are deleted.
+
+The WHERE clause is optional. If you skip it, the DELETE statement will remove all rows from the table.
+
+**Examples:**
+
+1. Delete the number of random rows example
+
+The following DELETE statement removes 21 random rows from the product_history table:
+```SQL
+DELETE TOP (21)
+FROM production.product_history;
+```
+
+2. Delete the percent of random rows example
+
+The following DELETE statement removes 5 percent of random rows from the product_history table:
+```SQL
+DELETE TOP (5) PERCENT
+FROM production.product_history;
+```
+
+3. Delete some rows with a condition example
+
+The following DELETE statement removes all products whose model year is 2017:
+```SQL
+DELETE
+FROM
+    production.product_history
+WHERE
+    model_year = 2017;
+```
+
+4. Delete all rows from a table example
+
+The following DELETE statement removes all rows from the product_history table:
+```SQL
+DELETE FROM  production.product_history;
+```
+Note that if you want to remove all rows from a big table, you should use the TRUNCATE TABLE statement which is faster and more efficient.
