@@ -79,7 +79,7 @@ To make it consistent, you can hide the complex queries logic and calculations i
 
 Once views are defined, you can reference the logic from the views rather than rewriting it in separate queries.
 
-## CREATE VIEW
+## Create View
 
 To create a new view in SQL Server, you use the **CREATE VIEW** statement as shown below:
 ```SQL
