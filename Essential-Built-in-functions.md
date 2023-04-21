@@ -296,3 +296,49 @@ Notice that the following query returns the same result:
 ```SQL
 SELECT DATEADD(month,4,'2019-05-30') AS result;
 ```
+
+# Aggregates
+
+An aggregate function performs a calculation on a set of values, and returns a single value. Except for COUNT(*), aggregate functions ignore null values. Aggregate functions are often used with the GROUP BY clause of the SELECT statement.
+
+All aggregate functions are deterministic. In other words, aggregate functions return the same value each time that they are called, when called with a specific set of input values. The OVER clause may follow all aggregate functions, except the STRING_AGG, GROUPING or GROUPING_ID functions.
+
+Use aggregate functions as expressions only in the following situations:
+- The select list of a SELECT statement (either a subquery or an outer query).
+- A HAVING clause.
+
+## COUNT()
+
+SQL Server **COUNT()** is an aggregate function that returns the number of items found in a set.
+
+The following shows the syntax of the COUNT() function:
+```SQL
+COUNT([ALL | DISTINCT  ] expression)
+```
+In this syntax:
+- ALL instructs the COUNT() function to applies to all values. ALL is the default.
+- DISTINCT instructs the COUNT() function to return the number of unique non-null values.
+- expression is an expression of any type but image, text, or ntext. Note that you cannot use a subquery or an aggregate function in the expression.
+
+The **COUNT(*)** returns the number of rows in a specified table. COUNT(*) does not support DISTINCT and takes no parameters. It counts each row separately and includes rows that contain NULL values.
+
+In summary:
+- COUNT(*) counts the number of items in a set. It includes NULL and duplicate values
+- COUNT(ALL expression) evaluates the expression for each row in a set and returns the number of non-null values.
+- COUNT(DISTINCT expression) evaluates the expression for each row in a set, and returns the number of unique, non-null values.
+
+**Examples:**
+
+1. The COUNT(*) returns all rows in a specified table as illustrated in the following statement:
+```SQL
+SELECT COUNT(*) val_count
+FROM t;
+```
+
+2. COUNT(DISTINCT expression) example
+
+The following example uses the COUNT(DISTINCT expression) to return the number of unique, non-null values in the t table:
+```SQL
+SELECT COUNT(DISTINCT val) val_count
+FROM t;
+```
