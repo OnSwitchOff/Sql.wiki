@@ -239,3 +239,60 @@ WHERE
 ORDER BY 
     required_date;
 ```
+
+## DATEADD()
+
+The DATEADD() function adds a number to a specified date part of an input date and returns the modified value.
+
+The following shows the syntax of the DATEADD() function:
+```SQL
+DATEADD (date_part , value , input_date ) 
+```
+
+The DATEADD() function accepts three arguments:
+- date_part is the part of date to which the DATEADD() function will add the value. (See the valid date parts in the table below)
+- value is an integer number to be added to the date_part of the input_date. If the value evaluates to a decimal or float, the function DATEADD() will truncate the decimal fraction part. It will not round the number in this case.
+- input_date is a literal date value or an expression which can resolve to a value of type DATE, DATETIME, DATETIMEOFFSET, DATETIME2, SMALLATETIME, or TIME
+
+The function DATEADD() function returns a new date value after adding the value to the date_part.
+
+**Examples:**
+
+1. Add 1 second to 2018-12-31 23:59:59
+```SQL
+SELECT DATEADD(second, 1, '2018-12-31 23:59:59') result; -- result 2019-01-01 00:00:00.000
+```
+
+2. Adding 1 day to 2018-12-31 00:00:00:
+```SQL
+SELECT DATEADD(day, 1, '2018-12-31 23:59:59') result; -- result 2019-01-01 23:59:59.000
+```
+
+3. This example uses the DATEADD() function to calculate the estimated shipped date based on the ordered date:
+```SQL
+SELECT 
+    order_id, 
+    customer_id, 
+    order_date,
+    DATEADD(day, 2, order_date) estimated_shipped_date
+FROM 
+    sales.orders
+WHERE 
+    shipped_date IS NULL
+ORDER BY 
+    estimated_shipped_date DESC;
+```
+
+**Handling month examples**
+
+If you add a number of months to a date and the day of the date result does not exist, the DATEADD() function will return the last day of the return month.
+
+```SQL
+SELECT DATEADD(month, 4, '2019-05-31') AS result; -- result 2019-09-30 00:00:00.000 
+```
+In this example, the month of the return date is September. However, day 31 does not exist in September, therefore, the DATEADD() function returns the last day of September (30) as the day for the result date.
+
+Notice that the following query returns the same result:
+```SQL
+SELECT DATEADD(month,4,'2019-05-30') AS result;
+```
