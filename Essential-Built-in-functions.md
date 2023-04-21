@@ -528,3 +528,169 @@ HAVING
 ORDER BY
     category_name;
 ```
+
+# Strings
+
+## CHARINDEX()
+
+SQL Server **CHARINDEX()** function searches for a substring inside a string starting from a specified location. It returns the position of the substring found in the searched string, or zero if the substring is not found. The starting position returned is 1-based, not 0-based.
+
+The following shows the syntax of the CHARINDEX() function:
+```SQL
+CHARINDEX(substring, string [, start_location])
+```
+In this syntax:
+- substring is the substring to search for. Its length is limited to 8,000 characters.
+- string can be a literal string, expression or column. It is a string to search.
+- start_location is the location at which the search starts. The start_location is an integer, big integer or an expression that evaluates to a value of those data types.
+
+The start_location parameter is optional. If it is skipped, zero, or negative value, the search starts at the beginning of the string.
+
+Note that the CHARINDEX() function can perform both case-sensitive and case-insensitive searches based on the specified collation.
+
+**Examples:**
+
+1. Using CHARINDEX() to perform a single search
+
+The following example uses the CHARINDEX() function to perform a simple search of the string 'SQL' in the 'SQL Server CHARINDEX'
+```SQL
+SELECT CHARINDEX('SQL', 'SQL Server CHARINDEX') position; -- result 1
+```
+
+2. Using CHARINDEX() function to perform a case-insensitive search
+
+This statement shows a case-insensitive search for the string 'SERVER' in 'SQL Server CHARINDEX':
+```SQL
+SELECT 
+    CHARINDEX(
+        'SERVER', 
+        'SQL Server CHARINDEX'
+    ) position;
+```
+
+3. Using CHARINDEX() function to perform a case-sensitive search
+
+The following example shows a case-sensitive search for the string 'SERVER' in searched string SQL Server CHARINDEX.
+```SQL
+SELECT 
+    CHARINDEX(
+        'SERVER', 
+        'SQL Server CHARINDEX' 
+        COLLATE Latin1_General_CS_AS
+    ) position;
+```
+
+4. Using CHARINDEX() function to search for a nonexistent substring
+
+The following example illustrates a search for the substring 'needle' in the string 'This is a haystack'
+```SQL
+DECLARE @haystack VARCHAR(100);  
+SELECT @haystack = 'This is a haystack';  
+SELECT CHARINDEX('needle', @haystack); -- position 0
+```
+
+5. Using CHARINDEX() function to searching from a specific position
+
+This example uses the start_location parameter to start the search for 'is' at the fifth and tenth character of the string 'This is a my sister':
+```SQL
+SELECT 
+    CHARINDEX('is','This is a my sister',5) start_at_fifth,
+    CHARINDEX('is','This is a my sister',10) start_at_tenth;
+```
+
+## LOWER()
+
+The **LOWER()** function converts a string into lowercase. The following illustrates the syntax of the LOWER() function:
+```SQL
+LOWER(input_string)
+```
+In this syntax, the input_string can be a literal character string, variable, character string expression, or table column.
+
+The type of the input_string must be implicitly convertible to VARCHAR. Otherwise, you must use the CAST() function to convert the input_string explicitly.
+
+The LOWER() function returns the lowercase of the input_string.
+
+**Examples:**
+
+1. Using the LOWER() function with table column
+
+The following statement uses the LOWER() function to convert the first and last names of customers to lowercase before concatenation:
+```SQL
+SELECT 
+    first_name, 
+    last_name, 
+    CONCAT_WS(
+        ' ', 
+        LOWER(first_name), 
+        LOWER(last_name)
+    ) full_name_lowercase
+FROM 
+    sales.customers
+ORDER BY 
+    first_name, 
+    last_name;
+```
+
+## UPPER()
+
+The **UPPER()** function converts an input string into uppercase. The following shows the syntax of the UPPER() function:
+```SQL
+UPPER(input_string)
+```
+In this syntax, the input_string can be a literal character string, variable, character string expression, or table column.
+
+The type of the input_string must be implicitly convertible to VARCHAR. Otherwise, you must use the CAST() function to convert the input_string explicitly.
+
+The UPPER() function returns the uppercase form of the input_string.
+
+**Examples:**
+
+1. Using the UPPER() function with table column
+
+The following statement uses the UPPER() function to convert product names uppercase:
+```SQL
+SELECT 
+    product_name, 
+    UPPER(product_name) product_name_upper
+FROM 
+    production.products
+ORDER BY 
+    product_name;
+```
+
+## TRIM()
+
+The **TRIM()** function removes spaces or specified characters from both ends of a string. The following is the syntax of the TRIM() function:
+```SQL
+TRIM([removed_characters FROM] input_string)
+```
+In this syntax:
+- The removed_characters is a literal, variable, or table column of any non-LOB character type NVARCHAR, VARCHAR, NCHAR, or CHAR that contains characters which will be removed. Note that the NVARCHAR(MAX) and VARCHAR(MAX) types are not allowed. The remove_characters argument is optional. If you skip it, the TRIM() function will return a string after truncating all leading and trailing spaces from the input_string. It has the same effect as using both LTRIM() and RTRIM() function:RTRIM(LTRIM(input_string).
+- The input_string is an expression of any character type (NVARCHAR, VARCHAR, NCHAR, or CHAR) where the removed_characters should be removed.
+
+The TRIM() function returns a string where the removed_characters are removed from both left and right sides. It returns NULL if the input_string is NULL.
+
+**Examples:**
+
+1. Remove leading and trailing spaces from a string
+
+```SQL
+SELECT 
+    TRIM('  Test string    ');
+```
+
+2. Using TRIM() function to remove specified characters from both sides of a string
+
+```SQL
+SELECT 
+    TRIM('.$' FROM '$$$Hello..') result
+```
+
+3. Using TRIM() function to clean up leading and trailing spaces in a column of a table
+
+```SQL
+UPDATE 
+    sales.customers
+SET  
+    street = TRIM(street);
+```
