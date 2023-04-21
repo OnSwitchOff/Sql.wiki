@@ -209,3 +209,196 @@ BEGIN
         );
 END
 ```
+
+## DDL Trigger
+
+SQL Server DDL triggers respond to server or database events rather than to table data modifications. These events created by the Transact-SQL statement that normally starts with one of the following keywords CREATE, ALTER, DROP, GRANT, DENY, REVOKE, or UPDATE STATISTICS.
+
+For example, you can write a DDL trigger to log whenever a user issues a CREATE TABLE or ALTER TABLE statement.
+
+The DDL triggers are useful in the following cases:
+- Record changes in the database schema.
+- Prevent some specific changes to the database schema.
+- Respond to a change in the database schema.
+
+The following shows the syntax of creating a DDL trigger:
+```SQL
+CREATE TRIGGER trigger_name
+ON { DATABASE |  ALL SERVER}
+[WITH ddl_trigger_option]
+FOR {event_type | event_group }
+AS {sql_statement}
+```
+
+**trigger_name**
+
+Specify the user-defined name of trigger after the CREATE TRIGGER keywords. Note that you don’t have to specify a schema for a DDL trigger because it isn’t related to an actual database table or view.
+
+**DATABASE | ALL SERVER**
+
+Use DATABASE if the trigger respond to database-scoped events or ALL SERVER if the trigger responds to the server-scoped events.
+
+**ddl_trigger_option**
+
+The ddl_trigger_option specifies ENCRYPTION and/or EXECUTE AS clause. ENCRYPTION encrypts the definition of the trigger. EXECUTE AS defines the security context under which the trigger is executed.
+
+**event_type | event_group**
+
+The event_type indicates a DDL event that causes the trigger to fire e.g., CREATE_TABLE, ALTER_TABLE, etc.
+
+The event_group is a group of event_type event such as DDL_TABLE_EVENTS.
+
+A trigger can subscribe to one or more events or groups of events.
+
+### Creating a SQL Server DDL trigger example
+
+Suppose you want to capture all the modifications made to the database index so that you can better monitor the performance of the database server which relates to these index changes.
+
+First, create a new table named index_logs to log the index changes:
+```SQL
+CREATE TABLE index_logs (
+    log_id INT IDENTITY PRIMARY KEY,
+    event_data XML NOT NULL,
+    changed_by SYSNAME NOT NULL
+);
+GO
+```
+Next, create a DDL trigger to track index changes and insert events data into the index_logs table:
+```SQL
+CREATE TRIGGER trg_index_changes
+ON DATABASE
+FOR	
+    CREATE_INDEX,
+    ALTER_INDEX, 
+    DROP_INDEX
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO index_logs (
+        event_data,
+        changed_by
+    )
+    VALUES (
+        EVENTDATA(),
+        USER
+    );
+END;
+GO
+```
+In the body of the trigger, we used the EVENTDATA() function that returns the information about server or database events. The function is only available inside DDL or logon trigger.
+
+## DISABLE TRIGGER
+
+Sometimes, for the troubleshooting or data recovering purpose, you may want to disable a trigger temporarily. To do this, you use the DISABLE TRIGGER statement:
+```SQL
+DISABLE TRIGGER [schema_name.][trigger_name] 
+ON [object_name | DATABASE | ALL SERVER]
+```
+In this syntax:
+- First, specify the name of the schema to which the trigger belongs and the name of the trigger that you want to disable after the DISABLE TRIGGER keywords.
+- Second, specify the table name or view that the trigger was bound to if the trigger is a DML trigger. Use DATABASE if the trigger is DDL database-scoped trigger, or SERVER if the trigger is DDL server-scoped trigger.
+
+**Examples:**
+
+To disable the sales.trg_members_insert trigger, you use the following DISABLE TRIGGER statement:
+```SQL
+DISABLE TRIGGER sales.trg_members_insert 
+ON sales.members;
+```
+Now if you insert a new row into the sales.members table, the trigger will not be fired.
+
+### Disable all trigger on a table
+
+To disable all triggers on a table, you use the following statement:
+```SQL
+DISABLE TRIGGER ALL ON table_name;
+```
+
+### Disable all triggers on a database
+
+To disable all triggers on the current database, you use the following statement:
+```SQL
+DISABLE TRIGGER ALL ON DATABASE;
+```
+
+## ENABLE TRIGGER
+
+The ENABLE TRIGGER statement allows you to enable a trigger so that the trigger can be fired whenever an event occurs.
+
+The following illustrates the syntax of the ENABLE TRIGGER statement:
+```SQL
+ENABLE TRIGGER [schema_name.][trigger_name] 
+ON [object_name | DATABASE | ALL SERVER]
+```
+In this syntax:
+- First, specify the name of the trigger that you want to enable. Optionally, you can specify the name of the schema to which the trigger belongs.
+- Second, specify the table to which the trigger belongs if the trigger is a DML trigger. Use DATABASE if the trigger is a DDL database-scoped trigger or ALL SERVER if the trigger is DDL server-scoped trigger.
+
+**Examples:**
+
+To enable the sales.sales.trg_members_insert trigger, you use the following statement:
+```SQL
+ENABLE TRIGGER sales.trg_members_insert
+ON sales.members;
+```
+
+### Enable all triggers of a table
+
+To enable all triggers of a table, you use the following statement:
+```SQL
+ENABLE TRIGGER ALL ON table_name;
+```
+
+### Enable all triggers of a database
+
+To enable all triggers on the current database, you use the following statement:
+```SQL
+ENABLE TRIGGER ALL ON DATABASE; 
+```
+
+## DROP TRIGGER
+
+The SQL Server DROP TRIGGER statement drops one or more triggers from the database. The following illustrates the syntax of the DROP TRIGGER statement that removes DML triggers:
+```SQL
+DROP TRIGGER [ IF EXISTS ] [schema_name.]trigger_name [ ,...n ];
+```
+In this syntax:
+- IF EXISTS conditionally removes the trigger only when it already exists.
+- schema_name is the name of the schema to which the DML trigger belongs.
+- trigger_name is the name of the trigger that you wish to remove.
+
+If you want to remove multiple triggers at once, you need to separate triggers by commas.
+
+To remove one or more DDL triggers, you use the following form of the DROP TRIGGER statement:
+```SQL
+DROP TRIGGER [ IF EXISTS ] trigger_name [ ,...n ]   
+ON { DATABASE | ALL SERVER };
+```
+In this syntax:
+- DATABASE indicates that the scope of the DDL trigger applies to the current database.
+- ALL SERVER indicates the scope of the DDL trigger applies to the current server.
+
+To remove a LOGON event trigger, you use the following syntax:
+```SQL
+DROP TRIGGER [ IF EXISTS ] trigger_name [ ,...n ]   
+ON ALL SERVER;
+```
+
+Notice that when you drop a table, all triggers associated with the table are also removed automatically.
+
+**Examples:**
+
+1. SQL Server DROP TRIGGER – drop a DML trigger example
+
+The following statement drops a DML trigger named sales.trg_member_insert:
+```SQL
+DROP TRIGGER IF EXISTS sales.trg_member_insert;
+```
+
+2. SQL Server DROP TRIGGER – drop a DDL trigger example
+
+The following statement removes the trg_index_changes trigger:
+```SQL
+DROP TRIGGER IF EXISTS trg_index_changes;
+```
