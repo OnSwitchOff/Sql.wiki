@@ -342,3 +342,189 @@ The following example uses the COUNT(DISTINCT expression) to return the number o
 SELECT COUNT(DISTINCT val) val_count
 FROM t;
 ```
+
+3. COUNT(expression) example
+
+The following example uses the COUNT(expression) to return the number of non-null values in the t table:
+```SQL
+SELECT COUNT(val)
+FROM t;
+```
+
+4. COUNT() with GROUP BY clause example
+
+The following statement uses the COUNT(*) function to find the number of products in each product category:
+```SQL
+SELECT 
+    category_name,
+    COUNT(*) product_count
+FROM
+    production.products p
+    INNER JOIN production.categories c 
+    ON c.category_id = p.category_id
+GROUP BY 
+    category_name
+ORDER BY
+    product_count DESC;
+```
+In this example, first, the GROUP BY clause divided the products into groups using category name then the COUNT() function is applied to each group.
+
+5. COUNT() with HAVING clause example
+
+The following statement returns the brand and the number of products for each. In addition, it returns only the brands that have the number of products greater than 20:
+```SQL
+SELECT 
+    brand_name,
+    COUNT(*) product_count
+FROM
+    production.products p
+    INNER JOIN production.brands c 
+    ON c.brand_id = p.brand_id
+GROUP BY 
+    brand_name
+HAVING
+    COUNT(*) > 20
+ORDER BY
+    product_count DESC;
+```
+
+## SUM()
+
+The SQL Server **SUM()** function is an aggregate function that calculates the sum of all or distinct values in an expression.
+
+The syntax of the SUM() function is as follows:
+```SQL
+SUM([ALL | DISTINCT ] expression)
+```
+In this syntax:
+- ALL instructs the SUM() function to return the sum of all values including duplicates. ALL is used by default.
+- DISTINCT instructs the SUM() function to calculate the sum of the only distinct values.
+- expression is any valid expression that returns an exact or approximate numeric value. Note that aggregate functions or subqueries are not accepted in the expression.
+
+The SUM() function ignores NULL values.
+
+**Examples:**
+
+1. Simple SQL Server SUM() function example
+```SQL
+SELECT 
+    SUM(quantity) total_stocks
+FROM 
+    production.stocks;
+```
+
+2. SQL Server SUM() function with GROUP BY example
+
+The following statement finds total stocks by store id:
+```SQL
+SELECT
+    store_id,
+    SUM(quantity) store_stocks
+FROM
+    production.stocks
+GROUP BY
+    store_id;
+```
+In this example:
+- First, the GROUP BY clause divided the stocks by store id into groups.
+- Second, the SUM() function is applied to each group to calculate the total stocks for each.
+
+3. SQL Server SUM() function with HAVING clause example
+
+The following statement finds stocks for each product and returns only products whose stocks are greater than 100:
+```SQL
+SELECT
+    product_name,
+    SUM(quantity) total_stocks
+FROM
+    production.stocks s
+    INNER JOIN production.products p
+        ON p.product_id = s.product_id
+GROUP BY
+    product_name
+HAVING
+    SUM(quantity) > 100
+ORDER BY
+    total_stocks DESC;
+```
+
+4. SQL Server SUM() function with expression example
+
+The following example uses an expression in the SUM() function to calculate the net value for each sales order:
+```SQL
+SELECT
+    order_id,
+    SUM(
+        quantity * list_price * (1 - discount)
+    ) net_value
+FROM
+    sales.order_items
+GROUP BY
+    order_id
+ORDER BY
+    net_value DESC;
+```
+
+## MAX()
+
+SQL Server **MAX()** function is an aggregate function that returns the maximum value in a set.
+
+The following shows the syntax of the MAX() function:
+```SQL
+MAX(expression)
+```
+The MAX() function accepts an expression that can be a column or a valid expression.
+
+Similar to the MIN() function, the MAX() function ignores NULL values and considers all values in the calculation.
+
+**Examples:**
+
+1. SQL Server MAX() with HAVING clause example
+
+The following example finds the brand names and the highest list price for each. In addition, it uses the HAVING clause to filter out all brands whose highest list price are less than or equal 1,000:
+```SQL
+SELECT
+    brand_name,
+    MAX(list_price) max_list_price
+FROM
+    production.products p
+    INNER JOIN production.brands b
+        ON b.brand_id = p.brand_id 
+GROUP BY
+    brand_name
+HAVING 
+    MAX(list_price) > 1000
+ORDER BY
+    max_list_price DESC;
+```
+
+## MIN()
+
+SQL Server **MIN()** function is an aggregate function that allows you to find the minimum value in a set. The following illustrates the syntax of the MIN() function:
+```SQL
+MIN(expression)
+```
+
+The MIN() function accepts an expression that can be a column or a valid expression. The MIN() function applies to all values in a set. It means that the DISTINCT modifier has no effect for the MIN() function.
+
+Note that the MIN() function ignores NULL values.
+
+**Examples:**
+ 1. SQL Server MIN() with HAVING clause example
+
+The following example uses the MIN() function in the HAVING clause to get the product category with the minimum list price greater than 500.
+```SQL
+SELECT
+    category_name,
+    MIN(list_price) min_list_price
+FROM
+    production.products p
+    INNER JOIN production.categories c 
+        ON c.category_id = p.category_id 
+GROUP BY
+    category_name
+HAVING
+    MIN(list_price) > 500
+ORDER BY
+    category_name;
+```
