@@ -169,3 +169,87 @@ VALUES
 	('2020 Fall Promotion',0.10,'20201001','20201101'),
 	('2020 Winter Promotion', 0.25,'20201201','20210101');
 ```
+
+## INSERT INTO SELECT
+
+To insert data from other tables into a table, you use the following SQL Server **INSERT INTO SELECT** statement:
+```SQL
+INSERT  [ TOP ( expression ) [ PERCENT ] ] 
+INTO target_table (column_list)
+query
+```
+In this syntax, the statement inserts rows returned by the query into the target_table.
+
+The query is any valid SELECT statement that retrieves data from other tables. It must return the values that are corresponding to the columns specified in the column_list.
+
+The TOP clause part is optional. It allows you to specify the number of rows returned by the query to be inserted into the target table. If you use the PERCENT option, the statement will insert the percent of rows instead. Note that it is a best practice to always use the TOP clause with the ORDER BY clause.
+
+**Examples:**
+
+1. Insert all rows from another table example
+
+```SQL
+INSERT INTO sales.addresses (street, city, state, zip_code) 
+SELECT
+    street,
+    city,
+    state,
+    zip_code
+FROM
+    sales.customers
+ORDER BY
+    first_name,
+    last_name; 
+```
+
+2. Insert some rows from another table example
+
+Sometimes, you just need to insert some rows from another table into a table. In this case, you limit the number of rows returned from the query by using conditions in the WHERE clause.
+
+```SQL
+INSERT INTO 
+    sales.addresses (street, city, state, zip_code) 
+SELECT
+    street,
+    city,
+    state,
+    zip_code
+FROM
+    sales.stores
+WHERE
+    city IN ('Santa Cruz', 'Baldwin')
+```
+
+3. Insert the top N of rows
+
+```SQL
+INSERT TOP (10) 
+INTO sales.addresses (street, city, state, zip_code) 
+SELECT
+    street,
+    city,
+    state,
+    zip_code
+FROM
+    sales.customers
+ORDER BY
+    first_name,
+    last_name;
+```
+4. Insert the top percent of rows
+
+Instead of using an absolute number of rows, you can insert a percent number of rows into a table.
+```SQL
+INSERT TOP (10) PERCENT  
+INTO sales.addresses (street, city, state, zip_code) 
+SELECT
+    street,
+    city,
+    state,
+    zip_code
+FROM
+    sales.customers
+ORDER BY
+    first_name,
+    last_name;
+```
