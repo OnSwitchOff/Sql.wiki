@@ -36,7 +36,7 @@ SELECT ISNULL(@MyInt, 3) -- Returns 3.
 
 When you use two values with different data types, SQL Server will try to convert the lower data type to the higher one before it can process the calculation. This is known as an implicit conversion in SQL Server.
 
-## CAST
+## CAST()
 
 In contrast to implicit conversions, we have explicit conversions where you call the **CAST()** function to explicitly convert a value of one type to another.
 
@@ -74,3 +74,70 @@ This example uses the CAST() function to convert the string '2019-03-14' to a da
 ```SQL
 SELECT CAST('2019-03-14' AS DATETIME) result; -- Returns 2019-03-14 00:00:00.000
 ```
+
+4. Using CAST() function with arithmetic operators
+
+The following statement uses the CAST() function to convert the monthly sales in 2017 to integer values.
+```SQL
+SELECT 
+    MONTH(order_date) month, 
+    CAST(SUM(quantity * list_price * (1 - discount)) AS INT) amount
+FROM sales.orders o
+    INNER JOIN sales.order_items i ON o.order_id = i.order_id
+WHERE 
+    YEAR(order_date) = 2017
+GROUP BY 
+    MONTH(order_date)
+ORDER BY 
+    month;
+```
+
+## CONVERT()
+
+The **CONVERT()** function allows you to convert a value of one type to another.
+
+The following shows the syntax of the CONVERT() function:
+```SQL
+CONVERT ( target_type [ ( length ) ] , expression [ , style ] )
+```
+In this syntax:
+- target_type is the target data type to which you wan to convert the expression. It includes INT, BIT, SQL_VARIANT, etc. Note that it cannot be an alias data type.
+- length is an integer that specifies the length of the target type. The length is optional and defaults to 30.
+- expression is a valid expression of any type that will be converted.
+- style is an optional integer that determines how the CONVERT() function will translate expression. If style is NULL, the CONVERT() function will return NULL.
+
+The CONVERT() function returns the value of expression translated to the target_type with a specified style.
+
+The CONVERT() is similar to the CAST() function. However, it is specific to SQL Server. In contrast, the CAST() function is a part of ANSI-SQL functions, which is widely available in many other database products.
+
+**Examples:**
+
+1. Using the CONVERT() function to convert a decimal to an integer example
+
+```SQL
+SELECT CONVERT(INT, 9.95) result; -- result 9
+```
+
+2. Using the CONVERT() function to convert a decimal to another decimal with different length example
+
+This example uses the CONVERT() function to convert the decimal number 9.95 to another decimal number with zero scales:
+```SQL
+SELECT CAST(9.95 AS DEC(2,0)) result; -- result 10
+```
+
+Notice that the rounding and truncation behaviors of the CONVERT() function are the same as the CAST() functions.
+
+3. Using the CONVERT() function to convert a string to a datetime value example
+
+This example uses the CONVERT() function to convert the string '2019-03-14' to a datetime value:
+```SQL
+SELECT CONVERT(DATETIME, '2019-03-14') result; -- result 2019-03-14 00:00:00.000
+```
+
+4. Using the CONVERT() function to convert a datetime value to a string value example
+
+This example uses the CONVERT() function to convert the current date and time to a string with a specific style:
+```SQL
+SELECT CONVERT(VARCHAR, GETDATE(),13) result; -- result 14 Mar 2019 08:59:01:380
+```
+
