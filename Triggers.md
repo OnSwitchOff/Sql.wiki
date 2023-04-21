@@ -163,3 +163,49 @@ BEGIN
 END
 ```
 
+## INSTEAD OF trigger
+
+An INSTEAD OF trigger is a trigger that allows you to skip an INSERT, DELETE, or UPDATE statement to a table or a view and execute other statements defined in the trigger instead. The actual insert, delete, or update operation does not occur at all.
+
+In other words, an INSTEAD OF trigger skips a DML statement and execute other statements.
+
+The following illustrates the syntax of how to create an INSTEAD OF trigger:
+```SQL
+CREATE TRIGGER [schema_name.] trigger_name
+ON {table_name | view_name }
+INSTEAD OF {[INSERT] [,] [UPDATE] [,] [DELETE] }
+AS
+{sql_statements}
+```
+In this syntax:
+- First, specify the name of the trigger and optionally the name of the schema to which the trigger belongs in the CREATE TRIGGER clause.
+- Second, specify the name of the table or view which the trigger associated with.
+- Third, specify an event such as INSERT, DELETE, or UPDATE which the trigger will fire in the INSTEAD OF clause. The trigger may be called to respond to one or multiple events.
+- Fourth, place the trigger body after the AS keyword. A trigger’s body may consist of one or more Transact-SQL statements.
+
+**Examples:**
+
+The trigger inserts the new brand name into the production.brand_approvals if the brand name does not exist in the production.brands
+```SQL
+CREATE TRIGGER production.trg_vw_brands 
+ON production.vw_brands
+INSTEAD OF INSERT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    INSERT INTO production.brand_approvals ( 
+        brand_name
+    )
+    SELECT
+        i.brand_name
+    FROM
+        inserted i
+    WHERE
+        i.brand_name NOT IN (
+            SELECT 
+                brand_name
+            FROM
+                production.brands
+        );
+END
+```
