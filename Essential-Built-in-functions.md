@@ -694,3 +694,301 @@ UPDATE
 SET  
     street = TRIM(street);
 ```
+
+## SUBSTRING()
+
+The **SUBSTRING()** extracts a substring with a specified length starting from a location in an input string.
+
+The following shows the syntax of the SUBSTRING() function:
+```SQL
+SUBSTRING(input_string, start, length);
+```
+In this syntax:
+- input_string can be a character, binary, text, ntext, or image expression.
+- start is an integer that specifies the location where the returned substring starts. Note that the first character in the input_string is 1, not zero.
+- length is a positive integer that specifies the number of characters of the substring to be returned. The SUBSTRING() function raises an error if the length is negative. If start + length > the length of input_string, the substring will begin at the start and include the remaining characters of the input_string.
+
+**Examples:**
+ 1. Using SUBSTRING() function with literal strings
+
+This example extracts a substring with the length of 6, starting from the fifth character, in the 'SQL Server SUBSTRING' string.
+```SQL
+SELECT SUBSTRING('SQL Server SUBSTRING', 5, 6) result; -- result Server
+```
+
+2. Using  SUBSTRING() function with table columns
+
+This example uses the SUBSTRING() function to extract domain from email addresses of customers:
+```SQL
+SELECT 
+    email, 
+    SUBSTRING(
+        email, 
+        CHARINDEX('@', email)+1, 
+        LEN(email)-CHARINDEX('@', email)
+    ) domain
+FROM 
+    sales.customers
+ORDER BY 
+    email;
+```
+How it works.
+
+First, we used the CHARINDEX() function to search for the ‘@’ character in the email. The domain will start from the @ character plus one.
+
+Then, we used the result of the CHARINDEX() function to determine:
+
+The starting location of the domain: CHARINDEX('@', email) + 1
+The length of the domain: LEN(email)-CHARINDEX('@', email)
+To count the number of emails per domain, you can use the following query:
+```SQL
+SELECT 
+    SUBSTRING(
+        email, 
+        CHARINDEX('@', email)+1, 
+        LEN(email)-CHARINDEX('@', email)
+    ) domain,
+    COUNT(email) domain_count
+FROM 
+    sales.customers
+GROUP BY
+    SUBSTRING(
+            email, 
+            CHARINDEX('@', email)+1, 
+            LEN(email)-CHARINDEX('@', email)
+        );
+```
+
+## STRING_AGG()
+
+The **STRING_AGG()** is an aggregate function that concatenates rows of strings into a single string, separated by a specified separator. It does not add the separator at the end of the result string.
+
+The following shows the syntax of the STRING_AGG() function:
+```SQL
+STRING_AGG ( input_string, separator ) [ order_clause ]
+```
+In this syntax:
+- input_string is any type that can be converted VARCHAR and NVARCHAR when concatenation.
+- separator is the separator for the result string. It can be a literal or variable.
+- order_clause specifies the sort order of concatenated results using WITHIN GROUP clause:
+```SQL
+WITHIN GROUP ( ORDER BY expression [ ASC | DESC ] )
+```
+The STRING_AGG() ignores NULL and it does not add the separator for NULL when performing concatenation.
+
+**Examples:**
+
+1. Using STRING_AGG() function to generate comma-separated values
+
+This example uses the STRING_AGG() function to generate lists of emails of customers by the city:
+```SQL
+SELECT
+    city, 
+    STRING_AGG(email,';') email_list
+FROM
+    sales.customers
+GROUP BY
+    city;
+```
+
+To sort the email list, you use the WITHIN GROUP clause:
+```SQL
+SELECT
+    city, 
+    STRING_AGG(email,';') 
+        WITHIN GROUP (ORDER BY email) email_list
+FROM
+    sales.customers
+GROUP BY
+    city;
+```
+
+## STRING_SPLIT()
+
+The **STRING_SPLIT()** function is a table-valued function that splits a string into a table that consists of rows of substrings based on a specified separator.
+
+The following shows the syntax of the STRING_SPLIT() function:
+```SQL
+STRING_SPLIT ( input_string , separator )  
+```
+In this syntax:
+- input_string is a character-based expression that evaluates to a string of NVARCHAR, VARCHAR, NCHAR, or CHAR.
+- separator is a single character used as a separator for splitting.
+
+The STRING_SPLIT() function returns a single-column table, whose column name is value. This result table contains rows which are the substrings.
+
+Note that the values in the value column can be in any sort order. To get the expected order, you need to add the ORDER clause to the SELECT statement:
+```SQL
+ORDER BY value [ASC|DESC]
+```
+
+**Examples:**
+
+1. Using the STRING_SPLIT() function to split comma-separated value string
+
+This example uses the STRING_SPLIT() function to parse a comma-separated list of values:
+```SQL
+SELECT 
+    value  
+FROM 
+    STRING_SPLIT('red,green,,blue', ',');
+```
+The third row is empty because the input string contains two consecutive commas (,,). To get non-empty substrings, you add a WHERE clause to the SELECT statement as shown in the following query:
+```SQL
+SELECT 
+    value  
+FROM 
+    STRING_SPLIT('red,green,,blue', ',')
+WHERE
+    TRIM(value) <> '';
+```
+
+2. Using STRING_SPLIT() function to split a comma-separated string in a column
+
+Sometimes, database tables are not normalized. A typical example of this is when a column can store multiple values separated by a comma (,).
+
+The STRING_SPLIT() can help normalize the data by splitting these multi-valued columns.
+
+Let’s set up a sample table for the demonstration.
+
+First, create a new table named sales.contacts that stores contact information:
+```SQL
+CREATE TABLE sales.contacts (
+    id INT PRIMARY KEY IDENTITY,
+    first_name VARCHAR(100) NOT NULL,
+    last_name VARCHAR(100) NOT NULL,
+    phones VARCHAR(500)
+);
+```
+Second, insert some contacts into the sales.contacts table:
+```SQL
+INSERT INTO 
+    sales.contacts(first_name, last_name, phones)
+VALUES
+    ('John','Doe','(408)-123-3456,(408)-123-3457'),
+    ('Jane','Doe','(408)-987-4321,(408)-987-4322,(408)-987-4323');
+```
+Third, use the STRING_SPLIT() function to split the phone numbers and CROSS APPLY to join with the sales.contacts table:
+```SQL
+SELECT 
+    first_name, 
+    last_name,
+    value phone
+FROM 
+    sales.contacts
+    CROSS APPLY STRING_SPLIT(phones, ',');
+```
+
+3. Using the STRING_SPLIT() function with an aggregate function
+
+The following example returns the contacts and the number of phones for each contact:
+```SQL
+SELECT 
+    CONCAT_WS(' ',first_name,last_name) full_name,
+    COUNT(value) number_of_phones
+FROM 
+    sales.contacts
+    CROSS APPLY STRING_SPLIT(phones, ',')
+GROUP BY 
+    CONCAT_WS(' ',first_name,last_name);
+```
+
+## LEN()
+
+The **LEN()** function returns the number of characters of an input string, excluding the trailing blanks.
+
+The following shows the syntax of the LEN() function:
+```SQL
+LEN(input_string)
+```
+In this syntax, the input_string can be a literal character string, string expression or a column of either character or binary data.
+
+The LEN() function returns a value whose data type is BIGINT if input_string is of the VARCHAR(max), NVARCHAR(max) or VARBINARY(max) data type; otherwise, INT.
+
+**Examples:**
+
+1. Using LEN() function with a literal string
+
+The following example uses the LEN function to return the number of character of the string SQL Server LEN and the same string with trailing blanks.
+```SQL
+SELECT
+    LEN('SQL Server LEN') length, -- 14
+    LEN('SQL Server LEN   ') length_with_trailing_blanks; -- 14
+```
+As you can see, the LEN() function skip the trailing blanks.
+
+2. Using LEN() function with a column
+
+The following statement uses the LEN() function to return the product name, its length, and sorts the products by the length of the product name.
+```SQL
+SELECT
+    product_name,
+    LEN(product_name) product_name_length
+FROM
+    production.products
+ORDER BY
+    LEN(product_name) DESC;
+```
+
+## REPLACE()
+
+To replace all occurrences of a substring within a string with a new substring, you use the **REPLACE()** function as follows:
+```SQL
+REPLACE(input_string, substring, new_substring);
+```
+In this syntax:
+- input_string is any string expression to be searched.
+- substring is the substring to be replaced.
+- new_substring is the replacement string.
+
+The REPLACE() function returns a new string in which all occurrences of the substring
+are replaced by the new_substring. It returns NULL if any argument is NULL.
+
+**Examples:**
+
+1. Using REPLACE() function with literal strings
+
+The following example uses the REPLACE() function to replace the tea with the coffee in the string 'It is a good tea at the famous tea store.':
+```SQL
+SELECT 
+    REPLACE(
+        'It is a good tea at the famous tea store.', 
+        'tea', 
+        'coffee'
+    ) result; -- result It is a good coffee at the famous coffee store.
+```
+
+2. Using REPLACE() function with table columns
+
+This example calls the REPLACE() function twice to format the phone number in a new format:
+```SQL
+SELECT    
+	first_name, 
+	last_name, 
+	phone, 
+	REPLACE(REPLACE(phone, '(', ''), ')', '') phone_formatted
+FROM    
+	sales.customers
+WHERE phone IS NOT NULL
+ORDER BY 
+	first_name, 
+	last_name;
+```
+How it works.
+- The first call REPLACE(phone, '(', '') replaces the character ‘(‘ in the phone number by a space e.g., (916) 381-6003 -> 916) 381-6003
+- The second call reuses the result of the first call and replaces the character ‘)’ by a space e.g., 916) 381-6003 -> 916 381-6003.
+
+3. Using REPLACE() function to correct data in tables
+
+The REPLACE() function is often used to correct data in a table. For example, replacing the outdated link with the new one.
+
+For example, to change the city code of the phone numbers from 916 to 917, you use the following statement:
+```SQL
+UPDATE
+    sales.customers
+SET
+    phone = REPLACE(phone,'(916)','(917)')
+WHERE
+    phone IS NOT NULL;
+```
+Notice that you should back up the table before performing replacements.
