@@ -81,3 +81,10 @@ CREATE TABLE table_name(
     ...
 );
 ```
+
+**Examples:**
+
+```SQL
+ALTER TABLE persons
+ADD full_name AS (first_name + ' ' + last_name) PERSISTED;
+```
