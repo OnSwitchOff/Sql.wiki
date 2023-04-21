@@ -264,4 +264,65 @@ EXECUTE uspFindProducts
     @name = 'Haro';
 ```
 
+## Creating output parameters
 
+To create an output parameter for a stored procedure, you use the following syntax:
+```SQL
+parameter_name data_type OUTPUT
+```
+A stored procedure can have many output parameters. In addition, the output parameters can be in any valid data type e.g., integer, date, and varying character.
+
+For example, the following stored procedure finds products by model year and returns the number of products via the @product_count output parameter:
+```SQL
+CREATE PROCEDURE uspFindProductByModel (
+    @model_year SMALLINT,
+    @product_count INT OUTPUT
+) AS
+BEGIN
+    SELECT 
+        product_name,
+        list_price
+    FROM
+        production.products
+    WHERE
+        model_year = @model_year;
+
+    SELECT @product_count = @@ROWCOUNT;
+END;
+```
+In this stored procedure:
+- First, we created an output parameter named @product_count to store the number of products found
+- Second, after the SELECT statement, we assigned the number of rows returned by the query(@@ROWCOUNT) to the @product_count parameter.
+
+Note that the @@ROWCOUNT is a system variable that returns the number of rows read by the previous statement.
+
+Once you execute the CREATE PROCEDURE statement above, the uspFindProductByModel stored procedure is compiled and saved in the database catalog.
+
+### Calling stored procedures with output parameters
+
+To call a stored procedure with output parameters, you follow these steps:
+- First, declare variables to hold the values returned by the output parameters
+- Second, use these variables in the stored procedure call.
+
+For example, the following statement executes the uspFindProductByModel stored procedure:
+```SQL
+DECLARE @count INT;
+
+EXEC uspFindProductByModel
+    @model_year = 2018,
+    @product_count = @count OUTPUT;
+
+SELECT @count AS 'Number of products found';
+```
+In this example:
+- First, declare the @count variable to hold the the value of the output parameter of the stored procedure
+- Then, execute the uspFindProductByModel stored procedure and passing the parameters
+
+In this statement, the model_year is 2018 and the @count variable assigns the value of the output parameter @product_count.
+
+Note that if you forget the OUTPUT keyword after the @count variable, the @count variable will be NULL.
+
+Finally, show the value of the @count variable:
+```SQL
+SELECT @count AS 'Number of products found';
+```
