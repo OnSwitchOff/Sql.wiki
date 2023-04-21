@@ -84,6 +84,8 @@ CREATE TABLE table_name(
 
 **Examples:**
 
+1. Add a new computed column to an existing table
+
 ```SQL
 ALTER TABLE persons
 ADD full_name AS (first_name + ' ' + last_name) PERSISTED;
