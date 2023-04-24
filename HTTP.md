@@ -430,3 +430,89 @@ As a defense-in-depth measure, however, you can use cookie prefixes to assert sp
 The browser will reject cookies with these prefixes that don't comply with their restrictions. Note that this ensures that subdomain-created cookies with prefixes are either confined to the subdomain or ignored completely. As the application server only checks for a specific cookie name when determining if the user is authenticated or a CSRF token is correct, this effectively acts as a defense measure against session fixation.
 
 Note: On the application server, the web application must check for the full cookie name including the prefix. User agents do not strip the prefix from the cookie before sending it in a request's Cookie header.
+
+# Basic authentication
+
+## How does basic HTTP authentication work?
+
+Below are the steps that I will try to go through in detail and try to explain how browser (client) and server behaves on each step.
+step 1. Go to your favorite browser. Type a link and press enter.
+step 2. Click on signup and give your userid/password.
+step 3. login with userid/password
+step 4. play around, visit other pages as logged in user
+step 5. Log out
+
+### 1. Go to your favorite browser. Type a link and press Enter.
+
+**On client side:**
+
+Let’s say you want to visit www.medium.com/. Go ahead and open your favorite browser enter above url and press enter. Once you do that client does lot of stuff like finding the server to talk with, DNS resolutions, 2 way handshakes etc.. Once the connection is set up client sends a request to the server for getting the data corresponding to the path “/” for medium.com.
+
+**On server side:**
+
+On the other side server gets the request and goes to pull the content for the request, in this case it will fallback to the index file, as “/” is the main file and generally points to index.html (some cases can override this, but this is the most common method). Once server has figured out HTML document it has to send back to the client, server sends response back to the client containing that document which browsers can render on the screen.
+
+### 2. Click on Signup and give your userId/password.
+
+**On client side:**
+
+The simplest signup form has two fields user id and password to identify user. When you submit the form, browser sends a request containing your id and password to the server.
+
+The HTTP request looks like this:
+```http
+POST / HTTP/1.1
+Host: medium.com
+Content-Type: application/x-www-form-urlencoded
+Content-Length: 30
+
+userid=foo&password=mypassword
+```
+
+**On server side:**
+
+Server receives the request, extracts the data (credentials) and creates an entry in their database with userid and password. If database entry is created successfully without any userid conflict Server redirects user to login page. Otherwise it will throw some error saying userid already exists etc.
+
+### 3. You login with credentials (id, password)
+
+**On client side:**
+
+To log in to the system Browser has to send the credentials (userid, password) via login form (similar form like we used for signup) which points to different route (example: “/login”) which allows us to login. Browser sends request to that route with user’s credentials when you submit (click on submit) that form.
+
+**On server side:**
+
+Server gets the request. Extracts userid and password from the request. Searches for that userid in the database, extracts the stored password against that userid and tries to compare stored password against password received from request (assuming we haven’t stored hashed password). If the server stored hashed password in their database it checks by comparing hash value of the password. (example: 2ef5aa5a037ae1be9c7cdd15649cf9fc686ddee2).
+
+If password/hashed password matches then server creates the token. Token is nothing but a string that is used to identify user so that user won’t have to send id and password with every request in future.
+
+### 4. Generating token and tell client to use that token for future requests.
+
+**On server side:**
+- Server creates a random token string (example: “xyztoken”) and puts it against userid in the database. You can generate any random tokens by yourself but there are modules which can generate tokens without repeating it.
+- Now server has to send this token to the client and tell client to store this token somewhere and use it for future request to identify user. Server does this by setting response header Set-cookie. Don’t forget server also sends the html document along with it.
+
+**On client side:**
+Now the client gets the response. Client uses data (HTML) to render it on screen and value of set-cookie to set as a cookie. Cookie is nothing but small (key, value) persistent storage which browsers allowed to keep in order to provide stateful behavior. Browsers can store Cookie up to 5MB.
+
+### 5. You play around, visit other pages as logged in user
+
+**On client side:**
+Now user is logged in. It means client has cookie which contains access_token=xyztoken. When you navigate to other pages on the same domain, browser will send back that cookie to the server by setting it to request header cookie like below.
+```http
+GET https://www.foo.com/xyz HTTP/1.1
+Cookie: access_token=xyztoken;
+```
+
+**On Server side:**
+Server receives a request. extracts access_token from cookie and searches for that token in database to see which user id it points to. Once we have user id its easy to get all the information about the user and create specific HTML document for that user. If token doesn’t match server will redirect client to the login page or show errors indicating password doesn’t match.
+Remember while sending data back to the client, server doesn’t have to send the Set-Cookie as a header again and again because client already have that cookie stored in a persistent storage.
+
+### 6. You log out
+
+**On client side:**
+When click on the logout. There is a separate route for logout (example: /logout). Browser sends request to the server on that route with existing token set as a cookie.
+
+**On server side:**
+Server extracts the token, Finds the userid corresponding to that token, deletes the access token against that userid and redirects user to login page. Now that we have removed the token from database the server will have to tell client to remove that token from cookie because that token doesn’t exist anymore. To do that while redirecting user to login page server uses Set-Cookie header again, but sets access_token as empty string to tell browser to remove token from the cookie.
+```http
+Set-Cookie: token=''; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT
+```
