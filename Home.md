@@ -1,4 +1,5 @@
 Welcome to the Sql wiki!
+http://production/MicroinvestMainCollection/AxisUNO/_build/results?buildId=11461&view=logs&j=275f1d19-1bd8-5591-b06b-07d489ea915a&t=4d2ea636-6e6e-5831-8b5a-8ce5e9ce8bbc&l=11
 
 * [1.01 Data types (Transact SQL)](https://github.com/OnSwitchOff/Sql/wiki/1.01-Data-types-(Transact-SQL))
 * [1.02 DDL Basics (Create, Modify and Remove tables and columns)](https://github.com/OnSwitchOff/Sql/wiki/1.02-DDL)
