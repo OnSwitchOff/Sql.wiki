@@ -1,5 +1,4 @@
-Welcome to the Sql wiki!
-
+Welcome!
 
 * [1.01 Data types (Transact SQL)](https://github.com/OnSwitchOff/Sql/wiki/1.01-Data-types-(Transact-SQL))
 * [1.02 DDL Basics (Create, Modify and Remove tables and columns)](https://github.com/OnSwitchOff/Sql/wiki/1.02-DDL)
@@ -21,3 +20,4 @@ Welcome to the Sql wiki!
 * [2.-.NET](https://github.com/OnSwitchOff/Sql/wiki/2.-.NET)
 * [3.-HTTP](https://github.com/OnSwitchOff/Sql/wiki/3.-HTTP)
 * [4.-ASP.NET-Web-API](https://github.com/OnSwitchOff/Sql/wiki/4.-ASP.NET-Web-API)
+* [SOLID](https://github.com/OnSwitchOff/Sql/wiki/SOLID)
