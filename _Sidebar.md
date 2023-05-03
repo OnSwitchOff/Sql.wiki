@@ -18,3 +18,4 @@
 * [2.-.NET](https://github.com/OnSwitchOff/Sql/wiki/2.-.NET)
 * [3.-HTTP](https://github.com/OnSwitchOff/Sql/wiki/3.-HTTP)
 * [4.-ASP.NET-Web-API](https://github.com/OnSwitchOff/Sql/wiki/4.-ASP.NET-Web-API)
+* [SOLID](https://github.com/OnSwitchOff/Sql/wiki/SOLID)
