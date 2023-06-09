@@ -36,6 +36,21 @@ Some collections that limit access to their elements, such as the `Queue` class 
 
 If neither the `IDictionary` interface nor the `IList` interface meet the requirements of the required collection, derive the new collection class from the `ICollection` interface instead for more flexibility.
 
+# **IComparer**
+
+Exposes a method that compares two objects.
+```C#
+public int Compare (object? x, object? y);
+```
+A signed integer that indicates the relative values of x and y:
+- If less than 0, x is less than y.
+- If 0, x equals y.
+- If greater than 0, x is greater than y
+
+This interface is used in conjunction with the `Array.Sort` and `Array.BinarySearch` methods. It provides a way to customize the sort order of a collection. See the Compare method for notes on parameters and return value. Its generic equivalent is the `System.Collections.Generic.IComparer<T>` interface.
+
+The default implementation of this interface is the `Comparer` class. For the generic version of this interface, see `System.Collections.Generic.IComparer<T>`.
+
 # **Array Class**
 
 * Namespace: System
