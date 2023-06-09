@@ -1,3 +1,35 @@
+# **IEnumerator**
+
+**IEnumerator** is the base interface for all non-generic enumerators. Its generic equivalent is the `System.Collections.Generic.IEnumerator<T>` interface.
+
+The foreach statement of the C# language hides the complexity of the enumerators. Therefore, using foreach is recommended instead of directly manipulating the enumerator.
+
+Enumerators can be used to read the data in the collection, but they cannot be used to modify the underlying collection.
+
+The **Reset** method is provided for COM interoperability and does not need to be fully implemented; instead, the implementer can throw a NotSupportedException.
+
+Initially, the enumerator is positioned before the first element in the collection. You must call the MoveNext method to advance the enumerator to the first element of the collection before reading the value of Current; otherwise, Current is undefined.
+
+**Current** returns the same object until either **MoveNext** or **Reset** is called. MoveNext sets Current to the next element.
+
+If MoveNext passes the end of the collection, the enumerator is positioned after the last element in the collection and MoveNext returns false. When the enumerator is at this position, subsequent calls to MoveNext also return false. If the last call to MoveNext returned false, Current is undefined.
+
+To set Current to the first element of the collection again, you can call Reset, if it's implemented, followed by MoveNext. If Reset is not implemented, you must create a new enumerator instance to return to the first element of the collection.
+
+_If changes are made to the collection, such as adding, modifying, or deleting elements, the behavior of the enumerator is undefined._
+
+The enumerator does not have exclusive access to the collection; therefore, enumerating through a collection is intrinsically not a thread-safe procedure. Even when a collection is synchronized, other threads can still modify the collection, which causes the enumerator to throw an exception. To guarantee thread safety during enumeration, you can either lock the collection during the entire enumeration or catch the exceptions resulting from changes made by other threads.
+
+# **IEnumerable**
+
+**IEnumerable** is the base interface for all non-generic collections that can be enumerated. For the generic version of this interface see System.Collections.Generic.IEnumerable<T>. IEnumerable contains a single method, **GetEnumerator**, which returns an **IEnumerator**. IEnumerator provides the ability to iterate through the collection by exposing a Current property and MoveNext and Reset methods.
+
+It is a best practice to implement **IEnumerable** and **IEnumerator** on your collection classes to enable the foreach syntax, however implementing IEnumerable is not required. If your collection does not implement IEnumerable, you must still follow the iterator pattern to support this syntax by providing a GetEnumerator method that returns an interface, class or struct. When developing with C# you must provide a class that contains a **Current** property, and **MoveNext** and **Reset** methods as described by IEnumerator, but the class does not have to implement IEnumerator.
+
+# **ICollection**
+
+Defines size, enumerators, and synchronization methods for all nongeneric collections.
+
 # **Array Class**
 
 * Namespace: System
