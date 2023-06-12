@@ -74,4 +74,127 @@ You can call the SelectionSort method by passing in your array, and it will sort
 
 Selection Sort has a time complexity of O(n^2) in all cases (average, best, and worst). It is generally not recommended for large arrays but can be useful for small lists or as a building block for more advanced sorting algorithms.
 
-# 
+# Insertion Sort
+
+Insertion Sort is a simple sorting algorithm that builds the final sorted array one item at a time. It works by iterating through the array and continuously inserting each element into its correct position in the already sorted portion of the array.
+
+Here's the implementation of the Insertion Sort algorithm in C#:
+```C#
+public static void InsertionSort(int[] array)
+{
+    int n = array.Length;
+
+    for (int i = 1; i < n; i++)
+    {
+        int key = array[i];
+        int j = i - 1;
+
+        // Move elements greater than the key to the right
+        while (j >= 0 && array[j] > key)
+        {
+            array[j + 1] = array[j];
+            j--;
+        }
+
+        // Insert the key in its correct position
+        array[j + 1] = key;
+    }
+}
+```
+In this implementation, we start from the second element (i = 1) and assume it is the first element of the sorted portion. We store it in the key variable.
+
+We then iterate backwards (j) from the current element and compare it with the elements in the sorted portion of the array. If we find an element greater than the key, we shift it to the right to make room for the key.
+
+After finding the correct position for the key, we insert it at j + 1.
+
+The outer loop continues until all elements have been inserted into their correct positions, resulting in a fully sorted array.
+
+You can call the InsertionSort method by passing in your array, and it will sort the elements in-place.
+
+Insertion Sort has a time complexity of O(n^2) in the worst case, but it performs efficiently for small arrays or partially sorted arrays. It is also an online algorithm, meaning it can sort data as it receives it.
+
+# **Merge Sort**
+
+Merge Sort is a popular and efficient sorting algorithm that follows the divide-and-conquer approach. It works by recursively dividing the array into smaller subarrays, sorting them individually, and then merging them back together to produce a sorted array.
+
+Here's the implementation of the Merge Sort algorithm in C#:
+```C#
+public static void MergeSort(int[] array)
+{
+    int n = array.Length;
+
+    // Base case: if the array has one or zero elements, it is already sorted
+    if (n <= 1)
+    {
+        return;
+    }
+
+    // Divide the array into two halves
+    int mid = n / 2;
+    int[] leftArray = new int[mid];
+    int[] rightArray = new int[n - mid];
+
+    Array.Copy(array, 0, leftArray, 0, mid);
+    Array.Copy(array, mid, rightArray, 0, n - mid);
+
+    // Recursively sort the two halves
+    MergeSort(leftArray);
+    MergeSort(rightArray);
+
+    // Merge the sorted halves
+    Merge(leftArray, rightArray, array);
+}
+
+private static void Merge(int[] leftArray, int[] rightArray, int[] resultArray)
+{
+    int leftLength = leftArray.Length;
+    int rightLength = rightArray.Length;
+    int i = 0; // index for leftArray
+    int j = 0; // index for rightArray
+    int k = 0; // index for resultArray
+
+    // Compare elements from both arrays and place them in the result array in sorted order
+    while (i < leftLength && j < rightLength)
+    {
+        if (leftArray[i] <= rightArray[j])
+        {
+            resultArray[k] = leftArray[i];
+            i++;
+        }
+        else
+        {
+            resultArray[k] = rightArray[j];
+            j++;
+        }
+        k++;
+    }
+
+    // Copy any remaining elements from the left array
+    while (i < leftLength)
+    {
+        resultArray[k] = leftArray[i];
+        i++;
+        k++;
+    }
+
+    // Copy any remaining elements from the right array
+    while (j < rightLength)
+    {
+        resultArray[k] = rightArray[j];
+        j++;
+        k++;
+    }
+}
+```
+
+In this implementation, the MergeSort method is the entry point for the Merge Sort algorithm. It takes the input array as a parameter.
+
+The base case is when the array has one or zero elements, as they are already considered sorted.
+
+In the recursive step, the array is divided into two halves by finding the mid-point. The left and right halves are then recursively sorted using the MergeSort method.
+
+After sorting the two halves, the Merge method is called to merge the sorted halves back into the original array. This method compares the elements from the left and right arrays and places them in the result array (array) in sorted order.
+
+The Merge Sort algorithm has a time complexity of O(n log n) in all cases (average, best, and worst), making it efficient for large arrays. It is a stable sorting algorithm, meaning it preserves the relative order of equal elements.
+
+You can call the MergeSort method by passing in your array, and it will sort the elements in-place.
