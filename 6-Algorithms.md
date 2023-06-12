@@ -198,3 +198,70 @@ After sorting the two halves, the Merge method is called to merge the sorted hal
 The Merge Sort algorithm has a time complexity of O(n log n) in all cases (average, best, and worst), making it efficient for large arrays. It is a stable sorting algorithm, meaning it preserves the relative order of equal elements.
 
 You can call the MergeSort method by passing in your array, and it will sort the elements in-place.
+
+# **Quick Sort**
+
+Quick Sort is a widely used sorting algorithm that follows the divide-and-conquer approach. It works by selecting a pivot element from the array, partitioning the other elements into two subarrays based on whether they are less than or greater than the pivot, and recursively sorting the subarrays.
+
+Here's the implementation of the Quick Sort algorithm in C#:
+```C#
+public static void QuickSort(int[] array)
+{
+    QuickSort(array, 0, array.Length - 1);
+}
+
+private static void QuickSort(int[] array, int low, int high)
+{
+    if (low < high)
+    {
+        // Partition the array, and get the index of the pivot
+        int pivotIndex = Partition(array, low, high);
+
+        // Recursively sort the subarrays before and after the pivot
+        QuickSort(array, low, pivotIndex - 1);
+        QuickSort(array, pivotIndex + 1, high);
+    }
+}
+
+private static int Partition(int[] array, int low, int high)
+{
+    // Choose the rightmost element as the pivot
+    int pivot = array[high];
+    int i = low - 1;
+
+    for (int j = low; j < high; j++)
+    {
+        // If the current element is smaller than or equal to the pivot, swap it with the element at index i
+        if (array[j] <= pivot)
+        {
+            i++;
+            Swap(array, i, j);
+        }
+    }
+
+    // Swap the pivot (which is currently at the end) with the element at index i + 1
+    Swap(array, i + 1, high);
+
+    // Return the index of the pivot
+    return i + 1;
+}
+
+private static void Swap(int[] array, int i, int j)
+{
+    int temp = array[i];
+    array[i] = array[j];
+    array[j] = temp;
+}
+```
+
+In this implementation, the QuickSort method serves as the entry point for the Quick Sort algorithm. It takes the input array as a parameter and calls the overloaded QuickSort method with additional parameters low and high.
+
+The QuickSort method uses recursion to divide the array into subarrays and sort them. The base case occurs when low becomes greater than or equal to high, indicating a subarray of one element or an empty subarray.
+
+The Partition method is responsible for selecting a pivot element and rearranging the elements in the array such that all elements less than the pivot are placed to its left and all elements greater than the pivot are placed to its right. It returns the index of the pivot after the partitioning process.
+
+The Swap method is a helper method used to swap elements in the array.
+
+By recursively applying the partitioning and sorting steps, Quick Sort efficiently sorts the array in-place. It has an average and best-case time complexity of O(n log n) and a worst-case time complexity of O(n^2). However, the worst-case scenario is unlikely to occur in practice due to the random selection of the pivot.
+
+You can call the QuickSort method by passing in your array, and it will sort the elements in-place.
