@@ -265,3 +265,80 @@ The Swap method is a helper method used to swap elements in the array.
 By recursively applying the partitioning and sorting steps, Quick Sort efficiently sorts the array in-place. It has an average and best-case time complexity of O(n log n) and a worst-case time complexity of O(n^2). However, the worst-case scenario is unlikely to occur in practice due to the random selection of the pivot.
 
 You can call the QuickSort method by passing in your array, and it will sort the elements in-place.
+
+# **Heap Sort**
+
+Heap Sort is a comparison-based sorting algorithm that leverages the properties of a binary heap data structure. It first builds a max heap or min heap from the input array and then repeatedly extracts the root element (maximum or minimum) from the heap, resulting in a sorted array.
+
+Here's the implementation of the Heap Sort algorithm in C#:
+```C#
+public static void HeapSort(int[] array)
+{
+    int n = array.Length;
+
+    // Build max heap
+    BuildMaxHeap(array, n);
+
+    // Extract elements from the heap one by one
+    for (int i = n - 1; i > 0; i--)
+    {
+        // Swap the root (maximum) element with the last element
+        Swap(array, 0, i);
+
+        // Heapify the reduced heap
+        Heapify(array, i, 0);
+    }
+}
+
+private static void BuildMaxHeap(int[] array, int n)
+{
+    // Start from the last non-leaf node and heapify all nodes in reverse order
+    for (int i = (n / 2) - 1; i >= 0; i--)
+    {
+        Heapify(array, n, i);
+    }
+}
+
+private static void Heapify(int[] array, int n, int i)
+{
+    int largest = i;  // Initialize the largest as the root
+    int left = 2 * i + 1;  // Left child
+    int right = 2 * i + 2;  // Right child
+
+    // If the left child is larger than the root
+    if (left < n && array[left] > array[largest])
+    {
+        largest = left;
+    }
+
+    // If the right child is larger than the current largest
+    if (right < n && array[right] > array[largest])
+    {
+        largest = right;
+    }
+
+    // If the largest is not the root, swap the root with the largest and recursively heapify the affected sub-tree
+    if (largest != i)
+    {
+        Swap(array, i, largest);
+        Heapify(array, n, largest);
+    }
+}
+
+private static void Swap(int[] array, int i, int j)
+{
+    int temp = array[i];
+    array[i] = array[j];
+    array[j] = temp;
+}
+```
+
+In this implementation, the HeapSort method serves as the entry point for the Heap Sort algorithm. It takes the input array as a parameter and calls the BuildMaxHeap method to create a max heap from the array.
+
+The BuildMaxHeap method starts from the last non-leaf node and heapifies each node in reverse order to ensure that the max heap property is maintained.
+
+The Heapify method is responsible for heapifying a subtree rooted at the given index. It compares the current node with its left and right child (if they exist) to find the largest element among them. If the largest element is not the current node, it swaps the elements and recursively calls Heapify on the affected sub-tree.
+
+After building the max heap, the HeapSort method repeatedly extracts the maximum element from the root of the heap by swapping it with the last element and reducing the heap size. It then restores the max heap property by calling Heapify on the reduced heap.
+
+Heap Sort has a time complexity of O(n log n) in all cases (average, best, and worst), making it efficient for sorting large arrays. However, it is not a stable sorting algorithm.
